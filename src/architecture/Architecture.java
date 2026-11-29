@@ -30,6 +30,10 @@ public class Architecture {
 	private Register IR;
 	private Register RPG;
 	private Register RPG1;
+	private Register RPG2;
+	private Register RPG3;
+	private Register StkTOP;
+	private Register StkBOT;
 	private Register Flags;
 	private Ula ula;
 	private Demux demux; //only for multiple register purposes
@@ -48,11 +52,15 @@ public class Architecture {
 		extbus1 = new Bus();
 		intbus1 = new Bus();
 		intbus2 = new Bus();
-		PC = new Register("PC", extbus1, intbus2);
-		IR = new Register("IR", extbus1, intbus2);
+		PC = new Register("PC", extbus1, intbus1);
+		IR = new Register("IR", extbus1, null);
 		RPG = new Register("RPG0", extbus1, intbus1);
 		RPG1 = new Register ("RPG1", extbus1, intbus1);
-		Flags = new Register(2, intbus2);
+		RPG2 = new Register ("RPG2", extbus1, intbus1);
+		RPG3 = new Register ("RPG3", extbus1, intbus1);
+		Flags = new Register(2, null);
+		StkTOP = new Register("StkTOP", null, intbus2);
+		StkBOT = new Register("StkBOT", null, intbus2);
 		fillRegistersList();
 		ula = new Ula(intbus1, intbus2);
 		statusMemory = new Memory(2, extbus1);
@@ -72,8 +80,12 @@ public class Architecture {
 		registersList = new ArrayList<Register>();
 		registersList.add(RPG);
 		registersList.add(RPG1);
+		registersList.add(RPG2);
+		registersList.add(RPG3);
 		registersList.add(PC);
 		registersList.add(IR);
+		registersList.add(StkTOP);
+		registersList.add(StkBOT);
 		registersList.add(Flags);
 	}
 
@@ -162,16 +174,24 @@ public class Architecture {
 	 */
 	protected void fillCommandsList() {
 		commandsList = new ArrayList<String>();
-		commandsList.add("add");   //0
-		commandsList.add("sub");   //1
-		commandsList.add("jmp");   //2
-		commandsList.add("jz");    //3
-		commandsList.add("jn");    //4
-		commandsList.add("read");  //5
-		commandsList.add("store"); //6
-		commandsList.add("ldi");   //7
-		commandsList.add("inc");   //8		
-		commandsList.add("moveRegReg"); //9
+		commandsList.add("addRegReg");   //0
+		commandsList.add("addMemReg");   //1
+		commandsList.add("addRegMem");   //2
+		commandsList.add("subRegReg");   //3
+		commandsList.add("subMemReg");   //4
+		commandsList.add("subImmReg");   //5
+		commandsList.add("moveMemReg");  //6
+		commandsList.add("moveRegMem");  //7
+		commandsList.add("moveRegReg");  //8
+		commandsList.add("moveImmReg");  //9
+		commandsList.add("inc");         //10
+		commandsList.add("jmp");         //11
+		commandsList.add("jn");          //12
+		commandsList.add("jnz");         //13
+		commandsList.add("jeq");         //14
+		commandsList.add("jlw");         //15
+		commandsList.add("call");        //16
+		commandsList.add("ret");         //17
 	}
 
 	
@@ -759,43 +779,31 @@ public class Architecture {
 	 * And the execute proccess, that is the execution itself of the command
 	 */
 	private void decodeExecute() {
-		IR.internalRead(); //the instruction is in the internalbus2
+		IR.read(); //the instruction is in the internalbus2
 		int command = intbus2.get();
 		simulationDecodeExecuteBefore(command);
 		switch (command) {
-		case 0:
-			add();
-			break;
-		case 1:
-			sub();
-			break;
-		case 2:
-			jmp();
-			break;
-		case 3:
-			jz();
-			break;
-		case 4:
-			jn();
-			break;
-		case 5:
-			read();
-			break;
-		case 6:
-			store();
-			break;
-		case 7:
-			ldi();
-			break;
-		case 8:
-			inc();
-			break;
-		case 9:
-			moveRegReg();
-			break;
-		default:
-			halt = true;
-			break;
+			case 0:  addRegReg();   break;
+			case 1:  addMemReg();   break;
+			case 2:  addRegMem();   break;
+			case 3:  subRegReg();   break;
+			case 4:  subMemReg();   break;
+			case 5:  subImmReg();   break;
+			case 6:  moveMemReg();  break;
+			case 7:  moveRegMem();  break;
+			case 8:  moveRegReg();  break;
+			case 9:  moveImmReg();  break;
+			case 10: inc();         break;
+			case 11: jmp();         break;
+			case 12: jn();          break;
+			case 13: jnz();         break;
+			case 14: jeq();         break;
+			case 15: jlw();         break;
+			case 16: call();        break;
+			case 17: ret();         break;
+			default:
+				halt = true;
+				break;
 		}
 		if (simulation)
 			simulationDecodeExecuteAfter();
@@ -879,7 +887,7 @@ public class Architecture {
 	 * @return
 	 */
 	private boolean hasOperands(String instruction) {
-		if ("inc".equals(instruction)) //inc is the only one instruction having no operands
+		if ("ret".equals(instruction)) //inc is the only one instruction having no operands
 			return false;
 		else
 			return true;
@@ -897,7 +905,7 @@ public class Architecture {
 	
 	public static void main(String[] args) throws IOException {
 		Architecture arch = new Architecture(true);
-		arch.readExec("program");
+		arch.readExec(args[0]);
 		arch.controlUnitEexec();
 	}
 	
