@@ -139,6 +139,26 @@ public class Architecture {
 		return RPG;
 	}
 
+	protected Register getRPG1(){
+		return RPG1;
+	}
+
+	protected Register getRPG2(){
+		return RPG2;
+	}
+
+	protected Register getRPG3(){
+		return RPG3;
+	}
+
+	protected Register getStkTOP(){
+		return StkTOP;
+	}
+	
+	protected Register getStkBOT(){
+		return StkBOT;
+	}
+
 	protected Register getFlags() {
 		return Flags;
 	}
@@ -247,32 +267,51 @@ public class Architecture {
 	 * end
 	 * @param address
 	 */
-	public void add() {
+
+	public void addRegReg (){
+
+	}
+
+	public void addMemReg() {
 		PC.internalRead();
-		ula.internalStore(1);
+		ula.store(1);
 		ula.inc();
-		ula.internalRead(1);
+		ula.read(1);
 		PC.internalStore(); //now PC points to the parameter address
-		RPG.internalRead();
-		ula.store(0); //the rpg value is in ULA (0). This is the first parameter
-		PC.read(); 
-		memory.read(); // the parameter is now in the external bus. 
-						//but the parameter is an address and we need the value
-		memory.read(); //now the value is in the external bus
-		RPG.store();
-		RPG.internalRead();
-		ula.store(1); //the rpg value is in ULA (0). This is the second parameter 
-		ula.add(); //the result is in the second ula's internal register
-		ula.internalRead(1);; //the operation result is in the internalbus 2
-		setStatusFlags(intbus2.get()); //changing flags due the end of the operation
-		RPG.internalStore(); //now the add is complete
-		PC.internalRead(); //we need to make PC points to the next instruction address
-		ula.internalStore(1);
+		PC.read();
+		memory.read();
+		statusMemory.storeIn0(); //guarda o endereço de memória
+		PC.internalRead(); //avança pc dnv
+		ula.store(1);
 		ula.inc();
-		ula.internalRead(1);
+		ula.read(1);
+		PC.internalStore(); //now PC points to the parameter RPG
+		PC.read(); 
+		memory.read();
+		demux.setValue(extbus1.get()); //escolhe o registrador
+		registersInternalRead();
+		ula.store(0); //valor antigo do registrador vai para a ULA (0)
+		extbus1.put(0);
+		statusMemory.read(); //recupera o endereço guardado
+		memory.read(); //troca o endereço pelo valor da memória
+		registersStore(); //registrador recebe o valor da memória
+		registersInternalRead();
+		ula.store(1);
+		ula.add();
+		ula.read(1);
+		setStatusFlags(intbus1.get());
+		registersInternalStore(); //now the add is complete
+		PC.internalRead(); //we need to make PC points to the next instruction address
+		ula.store(1);
+		ula.inc();
+		ula.read(1);
 		PC.internalStore(); //now PC points to the next instruction. We go back to the FETCH status.
 	}
+
 	
+	public void addRegMem(){
+		
+	}
 
 	/**
 	 * This method implements the microprogram for
@@ -310,7 +349,12 @@ public class Architecture {
 	 * end
 	 * @param address
 	 */
-	public void sub() {
+
+	public void subRegReg(){
+
+	}
+
+	public void subMemReg() {
 		PC.internalRead();
 		ula.internalStore(1);
 		ula.inc();
@@ -335,6 +379,10 @@ public class Architecture {
 		ula.internalRead(1);
 		PC.internalStore(); //now PC points to the next instruction. We go back to the FETCH status.
 	}
+
+	public void subImmReg(){
+
+	}
 	
 	/**
 	 * This method implements the microprogram for
@@ -357,6 +405,7 @@ public class Architecture {
 	 * end
 	 * @param address
 	 */
+	
 	public void jmp() {
 		PC.internalRead();
 		ula.internalStore(1);
@@ -398,7 +447,7 @@ public class Architecture {
 	 * end
 	 * @param address
 	 */
-	public void jz() {
+	public void jnz() {
 		PC.internalRead();
 		ula.internalStore(1);
 		ula.inc();
@@ -492,7 +541,7 @@ public class Architecture {
 	 * end
 	 * @param address
 	 */
-	public void read() {
+	public void moveMemReg() {
 		PC.internalRead();
 		ula.internalStore(1);
 		ula.inc();
@@ -537,7 +586,7 @@ public class Architecture {
 	 * end
 	 * @param address
 	 */
-	public void store() {
+	public void moveRegMem() {
 		PC.internalRead();
 		ula.internalStore(1);
 		ula.inc();
@@ -581,7 +630,7 @@ public class Architecture {
 	 * end
 	 * @param address
 	 */
-	public void ldi() {
+	public void moveImmReg() {
 		PC.internalRead();
 		ula.internalStore(1);
 		ula.inc();
@@ -697,7 +746,22 @@ public class Architecture {
 		ula.internalRead(1);
 		PC.internalStore(); //now PC points to the next instruction. We go back to the FETCH status.
 	}
-	
+
+	public void jeq(){
+		
+	}
+
+	public void jlw(){
+
+	}
+
+	public void call(){
+
+	}
+
+	public void ret(){
+
+	}
 	
 	public ArrayList<Register> getRegistersList() {
 		return registersList;
