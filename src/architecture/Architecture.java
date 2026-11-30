@@ -306,6 +306,7 @@ public class Architecture {
 		ula.inc();
 		ula.read(1);
 		PC.internalStore(); // now PC points to the parameter address
+		
 		PC.read();
 		memory.read();
 		statusMemory.storeIn0(); // guarda o endereço de memória
@@ -329,6 +330,7 @@ public class Architecture {
 		ula.read(1);
 		setStatusFlags(intbus1.get());
 		registersInternalStore(); // now the add is complete
+		
 		PC.internalRead(); // we need to make PC points to the next instruction address
 		ula.store(1);
 		ula.inc();
@@ -496,17 +498,15 @@ public class Architecture {
 		PC.read();
 		memory.read();
 		statusMemory.storeIn0(); // guarda o endereço de memória
-		
 		PC.internalRead(); // avança pc dnv
 		ula.store(1);
 		ula.inc();
 		ula.read(1);
 		PC.internalStore(); // now PC points to the parameter RPG
-		
 		PC.read();
 		memory.read();
 		demux.setValue(extbus1.get()); // escolhe o registrador
-		registersInternalRead();
+		extbus1.put(0);
 		statusMemory.read(); // recupera o endereço guardado
 		memory.read(); // troca o endereço pelo valor da memória
 		registersStore(); // registrador recebe o valor da memória
@@ -552,20 +552,22 @@ public class Architecture {
 
 	public void moveRegMem() {
 		PC.internalRead();
-		ula.internalStore(1);
+		ula.store(1);
 		ula.inc();
-		ula.internalRead(1);
+		ula.read(1);
 		PC.internalStore(); // now PC points to the parameter address
 		PC.read();
+
 		memory.read(); // the parameter address (pointing to the addres where data must be stored
 						// is now in externalbus1
 		memory.store(); // the address is in the memory. Now we must to send the data
 		RPG.read();
 		memory.store(); // the data is now stored
-		PC.internalRead(); // we need to make PC points to the next instruction address
-		ula.internalStore(1);
+		
+		PC.internalRead();
+		ula.store(1);
 		ula.inc();
-		ula.internalRead(1);
+		ula.read(1);
 		PC.internalStore(); // now PC points to the next instruction. We go back to the FETCH status.
 	}
 
@@ -668,17 +670,30 @@ public class Architecture {
 	 */
 	public void moveImmReg() {
 		PC.internalRead();
-		ula.internalStore(1);
+		ula.store(1);
 		ula.inc();
-		ula.internalRead(1);
-		PC.internalStore(); // now PC points to the parameter address
+		ula.read(1);
+		PC.internalStore(); // now PC points to the parameter IMM
+
 		PC.read();
-		memory.read(); // the immediate is now in the external bus.
-		RPG.store(); // RPG receives the immediate
-		PC.internalRead(); // we need to make PC points to the next instruction address
-		ula.internalStore(1);
+		statusMemory.storeIn0(); // guarda o IMM de memória
+		PC.internalRead(); // avança pc dnv
+		ula.store(1);
 		ula.inc();
-		ula.internalRead(1);
+		ula.read(1);
+		PC.internalStore(); // now PC points to the parameter RPG
+		PC.read();
+		memory.read();
+		demux.setValue(extbus1.get()); // escolhe o registrador
+		extbus1.put(0);
+		statusMemory.read(); // recupera o endereço guardado
+		memory.read(); // troca o endereço pelo valor da memória
+		registersStore(); // registrador recebe o valor da memória
+		
+		PC.internalRead(); // we need to make PC points to the next instruction address
+		ula.store(1);
+		ula.inc();
+		ula.read(1);
 		PC.internalStore(); // now PC points to the next instruction. We go back to the FETCH status.
 	}
 
