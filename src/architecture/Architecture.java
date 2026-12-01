@@ -339,7 +339,40 @@ public class Architecture {
 	}
 
 	public void addRegMem() {
-
+		PC.internalRead();
+		ula.store(1);
+		ula.inc();
+		ula.read(1);
+		PC.internalStore(); // now PC points to the parameter address
+		
+		PC.read();
+		demux.setValue(extbus1.get()); // escolhe o registrador
+		registersInternalRead();
+		ula.store(0); // valor antigo do registrador vai para a ULA (0)
+		PC.internalRead(); //avançar PC
+		ula.store(1);
+		ula.inc();
+		ula.read(1);
+		PC.internalStore(); // now PC points to the second parameter address
+		PC.read() // pc ->extBus
+		memory.read();
+		demux.setValue(0); // escolhe o registrador
+		registersRead(); //extBus->rpg0
+		registersInternalRead(); // rpg0->intBus1
+		ula.store(1);
+		ula.add();
+		ula.read(1); //ula->intBus1
+		registersInternalStore(); //intbus1->rpg0
+		PC.read() //pc->extBus
+		memory.store(); //posição da memoria
+		registersRead(); //rpg0->extBus
+		memory.store();
+		PC.internalRead(); //pc->intBus1
+		ula.store(1);
+		ula.inc();
+		ula.read(1);
+		PC.internalStore(); // now PC points to the second parameter address
+		
 	}
 
 	/**
@@ -453,6 +486,29 @@ public class Architecture {
 	}
 
 	public void subImmReg() {
+		PC.internalRead();
+		ula.store(1);
+		ula.inc();
+		ula.read(1);
+		PC.internalStore(); // now PC points to the parameter address
+		//parametro é o valor imediato
+		PC.internalRead(); //pc->intbus1
+		ULA.store(0);
+		ULA.inc();
+		ULA.read(1);
+		PC.internalStore(); //pc e intBus apontam para o 2 parametro
+		demux.SetValue(intbus1.get());
+		registers.internalRead();
+		ULA.store(1);
+		ULA.sub();
+		ULA.read(1);
+		setStatusFlags(intbus1.get());
+		registers.internalStore(); //guarda o resultado no regA
+		PC.internalRead();
+		ULA.store(1);
+		ULA.inc();
+		ULA.read(1);
+		PC.internalStore(); //pc apontapara prox instrução
 
 	}
 
