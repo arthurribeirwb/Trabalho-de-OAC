@@ -823,10 +823,11 @@ public class Architecture {
 	 */
 	public void jn() {
 		PC.internalRead();
-		ula.internalStore(1);
+		ula.store(1);
 		ula.inc();
-		ula.internalRead(1);
+		ula.read(1);
 		PC.internalStore();// now PC points to the parameter address
+
 		PC.read();
 		memory.read();// now the parameter value (address of the jz) is in the external bus
 		statusMemory.storeIn1(); // the address is in position 1 of the status memory
@@ -896,6 +897,56 @@ public class Architecture {
 	}
 
 	public void jeq() {
+		PC.internalRead();
+		ula.store(1);
+		ula.inc();
+		ula.read(1);
+		PC.internalStore(); // PC aponta para o 1º operando (id do RegA)
+
+		PC.read();
+		memory.read(); // id do RegA no extbus
+		demux.setValue(extbus1.get());
+		registersInternalRead();
+		ula.store(0); // valor do RegA fica na ULA (0)
+
+		PC.internalRead();
+		ula.store(1);
+		ula.inc();
+		ula.read(1);
+		PC.internalStore(); // PC aponta para o 2º operando (id do RegB)
+
+		PC.read();
+		memory.read(); // id do RegB no extbus
+		demux.setValue(extbus1.get());
+		registersInternalRead();
+		ula.store(1); // valor do RegB fica na ULA (1)
+
+		ula.sub(); // ULA (1) = RegA - RegB
+		ula.read(1);
+		setStatusFlags(intbus1.get()); // flag zero = 1 quando RegA = RegB
+
+		PC.internalRead();
+		ula.store(1);
+		ula.inc();
+		ula.read(1);
+		PC.internalStore(); // PC aponta para o 3º operando (endereço de destino)
+
+		PC.read();
+		memory.read(); // endereço de destino no extbus
+		statusMemory.storeIn1(); // célula 1 = destino
+
+		PC.internalRead();
+		ula.store(1);
+		ula.inc();
+		ula.read(1);
+		PC.internalStore(); // PC aponta para a próxima instrução
+
+		PC.read(); // endereço da próxima instrução no extbus
+		statusMemory.storeIn0(); // célula 0 = próxima instrução
+
+		extbus1.put(Flags.getBit(0)); // o bit da flag (0 ou 1) vira o endereço da statusMemory
+		statusMemory.read(); // devolve o destino (se 1) ou a próxima instrução (se 0)
+		PC.store();
 
 	}
 
