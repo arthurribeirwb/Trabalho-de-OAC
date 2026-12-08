@@ -346,6 +346,7 @@ public class Architecture {
 		PC.internalStore(); // now PC points to the parameter address
 		
 		PC.read();
+    	memory.read(); 
 		demux.setValue(extbus1.get()); // escolhe o registrador
 		registersInternalRead();
 		ula.store(0); // valor antigo do registrador vai para a ULA (0)
@@ -354,20 +355,24 @@ public class Architecture {
 		ula.inc();
 		ula.read(1);
 		PC.internalStore(); // now PC points to the second parameter address
-		PC.read() // pc ->extBus
+		PC.read(); // pc ->extBus
 		memory.read();
-		demux.setValue(0); // escolhe o registrador
-		registersRead(); //extBus->rpg0
-		registersInternalRead(); // rpg0->intBus1
+		memory.read();
+		registersStore(); //extBus->rpgA
+		registersInternalRead(); // rpgA->intBus1
 		ula.store(1);
 		ula.add();
 		ula.read(1); //ula->intBus1
 		setStatusFlags(intbus1.get());
 		registersInternalStore(); //intbus1->rpg0
-		PC.read() //pc->extBus
+		PC.read(); //pc->extBus
+ 		memory.read();                 
 		memory.store(); //posição da memoria
-		registersRead(); //rpg0->extBus
-		memory.store();
+		registersRead();
+		memory.store();  
+
+		ula.read(0);
+    	registersInternalStore();
 		PC.internalRead(); //pc->intBus1
 		ula.store(1);
 		ula.inc();
@@ -498,8 +503,10 @@ public class Architecture {
 		ula.inc();
 		ula.read(1);
 		PC.internalStore(); //pc e intBus apontam para o 2 parametro
-		demux.SetValue(intbus1.get());
-		registersinternalRead();
+		PC.read();
+		memory.read();          
+		demux.SetValue(extbus1.get());
+		registersInternalRead();
 		ula.store(1);
 		ula.sub();
 		ula.read(1);
@@ -614,10 +621,12 @@ public class Architecture {
 		ula.read(1);
 		PC.internalStore(); // pc aponta para o reg
 		PC.read();
-		demux.setValue(extBus1.get());
+		memory.read(); 
+		demux.setValue(extbus1.get());
 		ula.inc();
 		ula.read(1);
 		PC.internalStore(); // agora pc aponta para mem
+		PC.read(); 
 
 		memory.read(); // the parameter address (pointing to the addres where data must be stored
 						// is now in externalbus1
@@ -891,12 +900,12 @@ public class Architecture {
 		memory.read();// now the parameter value (address of the jz) is in the external bus
 		statusMemory.storeIn1(); // the address is in position 1 of the status memory
 		ula.inc();
-		ula.Read(1);
+		ula.read(1);
 		PC.internalStore();// now PC points to the next instruction
 		PC.read();// now the bus has the next istruction address
 		statusMemory.storeIn0(); // the address is in the position 0 of the status memory
 		
-		extbus1.put(Flags.getBit(1)); // the ZERO bit is in the external bus
+		extbus1.put(Flags.getBit(1)); 
 		statusMemory.read(); // gets the correct address (next instruction or parameter address)
 		PC.store(); // stores into PC
 	}
@@ -948,7 +957,7 @@ public class Architecture {
 		memory.read();// now the parameter value (address of the jz) is in the external bus
 		statusMemory.storeIn1(); // the address is in position 1 of the status memory
 		ula.inc();
-		ula.Read(1);
+		ula.read(1);
 		PC.internalStore();// now PC points to the next instruction
 		PC.read();// now the bus has the next istruction address
 		statusMemory.storeIn0(); // the address is in the position 0 of the status memory
@@ -1066,7 +1075,60 @@ public class Architecture {
 
 	}
 
+
+	//call <mem>            || PC <- mem ((desvio incondicional) mas, 
+	// antes de desviar,empilha o endereço de retorno 
+	// (endereço da instrução imediatamente posterior ao call 
+	// (push(PC++) )
+
 	public void call() {
+		// Avança o PC até o parâmetro que contém o destino do call.
+		PC.internalRead();
+		ula.store(1);
+		ula.inc();
+		ula.read(1);
+		PC.internalStore();             // PC = P+1
+
+		// Preserva RPG0 em ULA(0) antes de usá-lo como ponte.
+		demux.setValue(0);
+		registersInternalRead();        // RPG0 → intbus1
+		ula.store(0);                   // ULA(0) = RPG0 original
+
+		// Envia o endereço de StkTOP à memória.
+		StkTOP.internalRead();          // StkTOP → intbus2
+		ula.internalStore(1);           // intbus2 → ULA(1)
+		ula.read(1);                    // ULA(1) → intbus1
+		registersInternalStore();       // intbus1 → RPG0
+		registersRead();                // RPG0 → extbus1
+		memory.store();                 // Guarda o endereço de escrita
+
+		// Empilha o endereço de retorno P+2.
+		PC.internalRead();              // P+1 → intbus1
+		ula.store(1);
+		ula.inc();                      // ULA(1) = P+2
+		ula.read(1);
+		registersInternalStore();       // RPG0 = P+2
+		registersRead();                // P+2 → extbus1
+		memory.store();                 // Mem[StkTOP] = P+2
+
+		// Restaura RPG0 antes de reutilizar ULA(0).
+		ula.read(0);
+		registersInternalStore();
+
+		// Decrementa StkTOP.
+		StkTOP.internalRead();
+		ula.internalStore(0);           // ULA(0) = StkTOP
+		ula.internalStore(1);           // ULA(1) = StkTOP
+		ula.inc();                      // ULA(1) = StkTOP + 1
+		ula.sub();                      // ULA(1) = StkTOP - (StkTOP + 1) = -1
+		ula.add();                      // ULA(1) = StkTOP - 1
+		ula.internalRead(1);            // ULA(1) → intbus2
+		StkTOP.internalStore();         // StkTOP recebe o novo valor
+
+		// O PC ainda aponta para P+1. Busca o destino e realiza o desvio.
+		PC.read();
+		memory.read();                  // extbus1 = Mem[P+1]
+		PC.store();                     // PC = destino do call
 
 	}
 
