@@ -1133,6 +1133,18 @@ public class Architecture {
 	}
 
 	public void ret() {
+		StkTOP.internalRead();      // StkTOP → intbus2
+		ula.internalStore(1);       // intbus2 → ULA(1)
+		ula.inc();                  // ULA(1) = StkTOP + 1
+		ula.internalRead(1);        // ULA(1) → intbus2
+		StkTOP.internalStore();     // StkTOP recebe o novo valor
+
+		// Usa o PC como ponte para acessar a memória.
+		ula.read(1);                // ULA(1) → intbus1
+		PC.internalStore();         // PC recebe o endereço da posição da pilha
+		PC.read();                  // PC → extbus1
+		memory.read();              // extbus1 = Mem[StkTOP]
+		PC.store();   
 
 	}
 
