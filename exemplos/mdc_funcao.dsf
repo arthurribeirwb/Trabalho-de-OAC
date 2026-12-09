@@ -1,0 +1,20 @@
+resultado
+move 48 %REG0
+move 18 %REG1
+call mdc
+move %REG0 resultado
+jmp fim
+mdc:
+laco:
+jeq %REG0 %REG1 volta
+jlw %REG0 %REG1 segundoMaior
+sub %REG1 %REG0
+sub 0 %REG0
+jmp laco
+segundoMaior:
+sub %REG0 %REG1
+sub 0 %REG1
+jmp laco
+volta:
+ret
+fim:

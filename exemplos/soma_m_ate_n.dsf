@@ -1,0 +1,18 @@
+limiteN
+soma
+move 3 %REG0
+move 7 %REG3
+move %REG3 limiteN
+move 0 %REG1
+laco:
+add %REG0 %REG1
+inc %REG0
+move %REG0 %REG2
+sub limiteN %REG2
+jn fimLaco
+jmp laco
+fimLaco:
+add %REG1 soma
+move soma %REG3
+move 0 %REG2
+add soma %REG2

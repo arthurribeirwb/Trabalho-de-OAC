@@ -203,7 +203,8 @@ public class TestAssemblerB3 {
 		// move %REG1 x -> 7 1 127 (x e a primeira variavel: ultima posicao da memoria)
 		// move %REG1 y -> 7 1 126 (y e a segunda: uma posicao antes)
 		// -1 marca o fim do programa
-		assertEquals("[9, 5, 1, 10, 1, 12, 3, 7, 1, 127, 7, 1, 126, -1]", gerado.toString());
+		// O cabeçalho guarda o topo inicial da pilha, abaixo das variáveis 127 e 126.
+		assertEquals("[125, 9, 5, 1, 10, 1, 12, 3, 7, 1, 127, 7, 1, 126, -1]", gerado.toString());
 	}
 
 	@Test
@@ -236,6 +237,7 @@ public class TestAssemblerB3 {
 		// funcao: posicao 4; jeq %REG0 %REG1 volta -> 14 0 1 8 (posicoes 4 a 7)
 		// volta: posicao 8; ret -> 17 (posicao 8)
 		// fim: posicao 9 (onde fica o -1 final)
-		assertEquals("[16, 4, 11, 9, 14, 0, 1, 8, 17, -1]", gerado.toString());
+		// Sem variáveis, a posição 127 está disponível para a pilha.
+		assertEquals("[127, 16, 4, 11, 9, 14, 0, 1, 8, 17, -1]", gerado.toString());
 	}
 }
