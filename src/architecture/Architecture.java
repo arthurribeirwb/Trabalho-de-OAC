@@ -1188,6 +1188,23 @@ public class Architecture {
 		;
 	}
 
+	public void inicializaPilha(BufferedReader br) throws IOException {
+		String linha = br.readLine();
+		if (linha != null) {
+			extbus1.put(Integer.parseInt(linha));
+			PC.store();
+			PC.internalRead();
+			ula.store(1);
+			ula.internalRead(1);
+
+			StkBOT.internalStore();
+			StkTOP.internalStore();
+			extbus1.put(0);
+    		PC.store();
+		}
+
+	}
+
 	/**
 	 * This method reads an entire file in machine code and
 	 * stores it into the memory
@@ -1199,6 +1216,9 @@ public class Architecture {
 	public void readExec(String filename) throws IOException {
 		BufferedReader br = new BufferedReader(new FileReader(filename + ".dxf"));
 		String linha;
+
+		inicializaPilha(br);
+
 		int i = 0;
 		while ((linha = br.readLine()) != null) {
 			extbus1.put(i);

@@ -26,6 +26,7 @@ public class Assembler {
 	private ArrayList<String>labels;
 	private ArrayList<Integer> labelsAdresses;
 	private ArrayList<String>variables;
+	private int inicioPilha;
 	
 	
 	public Assembler() {
@@ -401,6 +402,7 @@ public class Assembler {
 			replaceVariable(var, position);
 			position --;
 		}
+		inicioPilha = position;
 	}
 
 	/**
@@ -411,6 +413,7 @@ public class Assembler {
 	private void saveExecFile(String filename) throws IOException {
 		File file = new File(filename+".dxf");
 		BufferedWriter writer = new BufferedWriter(new FileWriter(file));
+		writer.write(inicioPilha + "\n");
 		for (String l : execProgram)
 			writer.write(l+"\n");
 		writer.write("-1"); //-1 is a flag indicating that the program is finished
