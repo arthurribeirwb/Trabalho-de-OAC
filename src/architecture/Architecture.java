@@ -50,10 +50,10 @@ public class Architecture {
 		intbus2 = new Bus();
 		PC = new Register("PC", extbus1, intbus1);
 		IR = new Register("IR", extbus1, null);
-		RPG = new Register("RPG0", extbus1, intbus1);
-		RPG1 = new Register("RPG1", extbus1, intbus1);
-		RPG2 = new Register("RPG2", extbus1, intbus1);
-		RPG3 = new Register("RPG3", extbus1, intbus1);
+		RPG = new Register("REG0", extbus1, intbus1);
+		RPG1 = new Register("REG1", extbus1, intbus1);
+		RPG2 = new Register("REG2", extbus1, intbus1);
+		RPG3 = new Register("REG3", extbus1, intbus1);
 		Flags = new Register(2, null);
 		StkTOP = new Register("StkTOP", null, intbus2);
 		StkBOT = new Register("StkBOT", null, intbus2);
@@ -497,21 +497,28 @@ public class Architecture {
 		ula.inc();
 		ula.read(1);
 		PC.internalStore(); // now PC points to the parameter address
-		//parametro é o valor imediato
-		PC.internalRead(); //pc->intbus1
-		ula.store(0);
+		PC.read();
+		memory.read();
+		statusMemory.storeIn0(); // Preserva o imediato enquanto o PC busca o registrador.
+		PC.internalRead();
+		ula.store(1);
 		ula.inc();
 		ula.read(1);
 		PC.internalStore(); //pc e intBus apontam para o 2 parametro
 		PC.read();
 		memory.read();          
-		demux.SetValue(extbus1.get());
+		demux.setValue(extbus1.get());
 		registersInternalRead();
 		ula.store(1);
+		extbus1.put(0);
+		statusMemory.read();
+		registersStore();
+		registersInternalRead();
+		ula.store(0);
 		ula.sub();
 		ula.read(1);
 		setStatusFlags(intbus1.get());
-		registersinternalStore(); //guarda o resultado no regA
+		registersInternalStore(); //guarda o resultado no regA
 		PC.internalRead();
 		ula.store(1);
 		ula.inc();
@@ -795,13 +802,13 @@ public class Architecture {
 	 * @param address
 	 */
 	public void inc() {
-		//CONFERIR
 		PC.internalRead();
 		ula.store(1);
 		ula.inc();
 		ula.read(1);
 		PC.internalStore();
 		PC.read();
+		memory.read();
 		demux.setValue(extbus1.get());
 		registersInternalRead();
 		ula.store(1);
@@ -954,15 +961,15 @@ public class Architecture {
 		PC.internalStore();// now PC points to the parameter address
 
 		PC.read();
-		memory.read();// now the parameter value (address of the jz) is in the external bus
-		statusMemory.storeIn1(); // the address is in position 1 of the status memory
+		memory.read();
+		statusMemory.storeIn0(); // Z = 0: destino do salto.
 		ula.inc();
 		ula.read(1);
 		PC.internalStore();// now PC points to the next instruction
 		PC.read();// now the bus has the next istruction address
-		statusMemory.storeIn0(); // the address is in the position 0 of the status memory
+		statusMemory.storeIn1(); // Z = 1: próxima instrução.
 		
-		extbus1.put(Flags.getBit(1)); // the ZERO bit is in the external bus
+		extbus1.put(Flags.getBit(0)); // the ZERO bit is in the external bus
 		statusMemory.read(); // gets the correct address (next instruction or parameter address)
 		PC.store(); // stores into PC
 	}
@@ -1229,8 +1236,8 @@ public class Architecture {
 	 * And the execute proccess, that is the execution itself of the command
 	 */
 	private void decodeExecute() {
-		IR.read(); // the instruction is in the internalbus2
-		int command = intbus2.get();
+		IR.read();
+		int command = extbus1.get();
 		simulationDecodeExecuteBefore(command);
 		switch (command) {
 			case 0:
