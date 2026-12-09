@@ -1,0 +1,22 @@
+total
+move 5 %REG0
+move 0 %REG1
+jlw %REG0 %REG1 salvar
+jeq %REG0 %REG1 salvar
+sub 1 %REG0
+sub 0 %REG0
+jeq %REG0 %REG1 salvar
+call somatorio
+salvar:
+move %REG1 total
+jmp fim
+somatorio:
+add %REG0 %REG1
+sub 1 %REG0
+sub 0 %REG0
+jnz recursao
+ret
+recursao:
+call somatorio
+ret
+fim:
