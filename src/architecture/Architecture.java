@@ -1140,91 +1140,81 @@ public class Architecture {
 	}
 
 	public void ret() {
-		StkTOP.internalRead();      // StkTOP → intbus2
-		ula.internalStore(1);       // intbus2 → ULA(1)
-		ula.inc();                  // ULA(1) = StkTOP + 1
-		ula.internalRead(1);        // ULA(1) → intbus2
-		StkTOP.internalStore();     // StkTOP recebe o novo valor
+		// 1. Salva as flags da última instrução.
+		extbus1.put(Flags.getBit(0));
+		statusMemory.storeIn0();
+		extbus1.put(Flags.getBit(1));
+		statusMemory.storeIn1();
 
-		// Usa o PC como ponte para acessar a memória.
-		ula.read(1);                // ULA(1) → intbus1
-		PC.internalStore();         // PC recebe o endereço da posição da pilha
-		PC.read();                  // PC → extbus1
-		memory.read();              // extbus1 = Mem[StkTOP]
-		PC.store();
-		
-		
-		StkTOP.internalRead();      // StkTOP → intbus2
-		ula.internalStore(1);       // intbus2 → ULA(1)
+		// 2. Compara StkBOT com StkTOP. Zero = 1 indica pilha vazia.
 		StkBOT.internalRead();
 		ula.internalStore(0);
+		StkTOP.internalRead();
+		ula.internalStore(1);
 		ula.sub();
 		ula.read(1);
+		setStatusFlags(intbus1.get());
+
+		// Guarda o RPG0 original em ULA(0) e o indicador em RPG0.
+		demux.setValue(0);
+		registersInternalRead();
 		ula.store(0);
-		setStatusFlags(intbus1.get());
-		////////////////////////////////////////////////
-		PC.internalRead();
-		ula.store(1);
+		extbus1.put(Flags.getBit(0));
+		registersStore();
+
+		// Restaura as flags. O indicador continua disponível em RPG0.
+		extbus1.put(0);
+		statusMemory.read();
+		Flags.setBit(0, extbus1.get());
+		extbus1.put(1);
+		statusMemory.read();
+		Flags.setBit(1, extbus1.get());
+
+		// 3. Prepara os dois endereços possíveis para a leitura.
+		PC.read();
+		statusMemory.storeIn1();    // Pilha vazia: endereço do próprio RET.
+
+		StkTOP.internalRead();
+		ula.internalStore(1);
 		ula.inc();
 		ula.read(1);
-		PC.internalStore();
+		PC.internalStore();         // Usa PC como ponte para extbus1.
 		PC.read();
-		statusMemory.storeIn1(); //pc++ está em 1 da memoria de status
+		statusMemory.storeIn0();    // Pilha com retorno: StkTOP + 1.
 
-		StkTOP.internalRead();      
-		ula.internalStore(1);  //o stktop está em ula1 e intbus1
-		PC.internalStore();
-		PC.read();
+		registersRead();            // RPG0 coloca o indicador em extbus1.
+		statusMemory.read();        // Seleciona o endereço antes da leitura.
 		memory.read();
-		statusMemory.storeIn0(); // mem de stktop em statusmemory1
+		statusMemory.storeIn0();    // Guarda o valor lido como candidato ao PC.
 
-		StkBOT.internalRead();
-		ula.internalStore(0);
-		ula.sub();
-		extbus1.put(Flags.getBit(0));
+		// 4. A posição 1 ainda contém P. Calcula P+1 para a pilha vazia.
+		extbus1.put(1);
+		statusMemory.read();
 		PC.store();
 		PC.internalRead();
-		ula.store(0); //flag (bit 0) antigo em ula[0]
-		ula.read(1);
-		setStatusFlags(intbus1.get());
-	
-		extbus1.put(Flags.getBit(0));
-		statusMemory.read();
-		///////////////////////////////////
-		
-		ula.read(1);
-		ula.store(0); //valor antigo em ula[0]
-
-		StkTOP.internalRead();
-		ula.internalStore(1);
-		
-
-		PC.internalRead();
 		ula.store(1);
 		ula.inc();
 		ula.read(1);
 		PC.internalStore();
 		PC.read();
-		statusMemory.storeIn1(); //pc++ (caso a flag seja 1 => top==bot)
+		statusMemory.storeIn1();
 
+		registersRead();
+		statusMemory.read();        // 0: retorno salvo. 1: P+1.
+		PC.store();
+
+		// 5. Calcula StkTOP = StkTOP - indicador + 1.
+		registersInternalRead();
+		ula.store(1);               // ULA(1) = indicador.
 		ula.read(0);
-		PC.internalRead(); //resultado antigo salvo em PC
+		registersInternalStore();   // Restaura RPG0 antes de reutilizar ULA(0).
 
 		StkTOP.internalRead();
-		ula.internalStore(1);
-		StkBOT.internalRead();
 		ula.internalStore(0);
 		ula.sub();
-		ula.read(1); //inbus1 tem o resultado q define a flag
-
-		setStatusFlags(intbus1.get());
-
-		PC.internalRead();
-		ula.store(0); //valor antigo em ula[0]
-
-
-
-
+		ula.inc();
+		ula.internalRead(1);
+		StkTOP.internalStore();
 	}
 
 	public ArrayList<Register> getRegistersList() {
