@@ -1144,7 +1144,79 @@ public class Architecture {
 		PC.internalStore();         // PC recebe o endereço da posição da pilha
 		PC.read();                  // PC → extbus1
 		memory.read();              // extbus1 = Mem[StkTOP]
-		PC.store();   
+		PC.store();
+		
+		
+		StkTOP.internalRead();      // StkTOP → intbus2
+		ula.internalStore(1);       // intbus2 → ULA(1)
+		StkBOT.internalRead();
+		ula.internalStore(0);
+		ula.sub();
+		ula.read(1);
+		ula.store(0);
+		setStatusFlags(intbus1.get());
+		////////////////////////////////////////////////
+		PC.internalRead();
+		ula.store(1);
+		ula.inc();
+		ula.read(1);
+		PC.internalStore();
+		PC.read();
+		statusMemory.storeIn1(); //pc++ está em 1 da memoria de status
+
+		StkTOP.internalRead();      
+		ula.internalStore(1);  //o stktop está em ula1 e intbus1
+		PC.internalStore();
+		PC.read();
+		memory.read();
+		statusMemory.storeIn0(); // mem de stktop em statusmemory1
+
+		StkBOT.internalRead();
+		ula.internalStore(0);
+		ula.sub();
+		extbus1.put(Flags.getBit(0));
+		PC.store();
+		PC.internalRead();
+		ula.store(0); //flag (bit 0) antigo em ula[0]
+		ula.read(1);
+		setStatusFlags(intbus1.get());
+	
+		extbus1.put(Flags.getBit(0));
+		statusMemory.read();
+		///////////////////////////////////
+		
+		ula.read(1);
+		ula.store(0); //valor antigo em ula[0]
+
+		StkTOP.internalRead();
+		ula.internalStore(1);
+		
+
+		PC.internalRead();
+		ula.store(1);
+		ula.inc();
+		ula.read(1);
+		PC.internalStore();
+		PC.read();
+		statusMemory.storeIn1(); //pc++ (caso a flag seja 1 => top==bot)
+
+		ula.read(0);
+		PC.internalRead(); //resultado antigo salvo em PC
+
+		StkTOP.internalRead();
+		ula.internalStore(1);
+		StkBOT.internalRead();
+		ula.internalStore(0);
+		ula.sub();
+		ula.read(1); //inbus1 tem o resultado q define a flag
+
+		setStatusFlags(intbus1.get());
+
+		PC.internalRead();
+		ula.store(0); //valor antigo em ula[0]
+
+
+
 
 	}
 
