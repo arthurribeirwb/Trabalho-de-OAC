@@ -1,0 +1,19 @@
+mdc
+move 48 %RPG0
+move 18 %RPG1
+euclides:
+move 0 %RPG3
+jeq %RPG1 %RPG3 fim
+move %RPG0 %RPG2
+resto:
+jlw %RPG2 %RPG1 proximo
+move %RPG1 %RPG3
+sub %RPG2 %RPG3
+move %RPG3 %RPG2
+jmp resto
+proximo:
+move %RPG1 %RPG0
+move %RPG2 %RPG1
+jmp euclides
+fim:
+move %RPG0 mdc

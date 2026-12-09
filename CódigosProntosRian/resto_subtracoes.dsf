@@ -1,0 +1,11 @@
+resto
+move 17 %RPG0
+move 5 %RPG1
+laco:
+jlw %RPG0 %RPG1 fim
+move %RPG1 %RPG2
+sub %RPG0 %RPG2
+move %RPG2 %RPG0
+jmp laco
+fim:
+move %RPG0 resto

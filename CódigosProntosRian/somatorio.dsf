@@ -1,0 +1,12 @@
+soma
+move 5 %RPG0
+move 0 %RPG1
+move 1 %RPG2
+move 1 %RPG3
+laco:
+jlw %RPG0 %RPG2 fim
+add %RPG2 %RPG1
+add %RPG3 %RPG2
+jmp laco
+fim:
+move %RPG1 soma

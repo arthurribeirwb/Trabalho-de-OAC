@@ -1,0 +1,41 @@
+a
+b
+mdc
+mmc
+move 12 %RPG0
+move 18 %RPG1
+move %RPG0 a
+move %RPG1 b
+euclides:
+move 0 %RPG3
+jeq %RPG1 %RPG3 gcdpronto
+move %RPG0 %RPG2
+resto:
+jlw %RPG2 %RPG1 proximo
+move %RPG1 %RPG3
+sub %RPG2 %RPG3
+move %RPG3 %RPG2
+jmp resto
+proximo:
+move %RPG1 %RPG0
+move %RPG2 %RPG1
+jmp euclides
+gcdpronto:
+move %RPG0 mdc
+jeq %RPG0 %RPG3 nulo
+move a %RPG2
+move 0 %RPG1
+produto:
+jlw %RPG2 %RPG0 fimproduto
+move %RPG0 %RPG3
+sub %RPG2 %RPG3
+move %RPG3 %RPG2
+add b %RPG1
+jmp produto
+fimproduto:
+move %RPG1 mmc
+jmp fim
+nulo:
+move 0 %RPG1
+move %RPG1 mmc
+fim:
