@@ -144,51 +144,98 @@ public class Assembler {
 		String command = tokens[0];
 		String parameter ="";
 		String parameter2 = "";
+		String parameter3 = "";
 		int commandNumber = findCommandNumber(tokens);
-		if (commandNumber == 0) { //must to proccess an add command
+		if (commandNumber == 0) { // processa addRegReg
 			parameter = tokens[1];
-			parameter = "&"+parameter; //this is a flag to indicate that is a position in memory
+			parameter2 = tokens[2]; 
 		}
-		if (commandNumber == 1) { //must to proccess an sub command
+		if (commandNumber == 1) { // processa addMemReg
 			parameter = tokens[1];
-			parameter = "&"+parameter;//this is a flag to indicate that is a position in memory		
+			parameter = "&"+parameter;		
+			parameter2 = tokens[2];
 		}
-		if (commandNumber == 2) { //must to proccess an jmp command
+		if (commandNumber == 2) { // processa addRegMem
 			parameter = tokens[1];
-			parameter = "&"+parameter;//this is a flag to indicate that is a position in memory
+			parameter2 = tokens[2];
+			parameter2 = "&"+parameter2;
 		}
-		if (commandNumber == 3) { //must to proccess an jz command
+		if (commandNumber == 3) { // processa subRegReg
 			parameter = tokens[1];
-			parameter = "&"+parameter;//this is a flag to indicate that is a position in memory
+			parameter2 = tokens[2]; 
 		}
-		if (commandNumber == 4) { //must to proccess an jn command
+		if (commandNumber == 4) { // processa subMemReg
 			parameter = tokens[1];
-			parameter = "&"+parameter;//this is a flag to indicate that is a position in memory
+			parameter = "&"+parameter;		
+			parameter2 = tokens[2];
 		}
-		if (commandNumber == 5) { //must to proccess an read command
-			parameter = tokens[1];
-			parameter = "&"+parameter;//this is a flag to indicate that is a position in memory
-		}
-		if (commandNumber == 6) { //must to proccess an store command
-			parameter = tokens[1];
-			parameter = "&"+parameter;//this is a flag to indicate that is a position in memory
-		}
-		if (commandNumber == 7) { //must to proccess an ldi command
-			parameter = tokens[1];
-		}
-		if (commandNumber == 8) { //must to proccess an inc command
-			
-		}
-		if (commandNumber == 9) { //must to proccess an moveRegReg command
+		if (commandNumber == 5) { // processa subImmReg
 			parameter = tokens[1];
 			parameter2 = tokens[2];
 		}
+		if (commandNumber == 6) { // processa moveMemReg
+			parameter = tokens[1];
+			parameter = "&"+parameter;		
+			parameter2 = tokens[2];
+		}
+		if (commandNumber == 7) { // processa moveRegMem
+			parameter = tokens[1];
+			parameter2 = tokens[2];
+			parameter2 = "&"+parameter2;
+		}
+		if (commandNumber == 8) { // processa moveRegReg
+			parameter = tokens[1];
+			parameter2 = tokens[2];
+			
+		}
+		if (commandNumber == 9) { // processa moveImmReg
+			parameter = tokens[1];
+			parameter2 = tokens[2];
+		}
+		if (commandNumber == 10) { // processa inc
+			parameter = tokens[1];
+		}
+		if (commandNumber == 11) { // processa jmp
+			parameter = tokens[1];
+			parameter = "&"+parameter;
+		}
+		if (commandNumber == 12) { // processa jn
+			parameter = tokens[1];
+			parameter = "&"+parameter;
+		}
+		if (commandNumber == 13) { // processa jnz
+			parameter = tokens[1];
+			parameter = "&"+parameter;
+		}
+		if (commandNumber == 14) { // processa jeq
+			parameter = tokens[1];
+			parameter2 = tokens[2];
+			parameter3 = tokens[3];
+			parameter3 = "&"+parameter3;
+		}
+		if (commandNumber == 15) { // processa jlw
+			parameter = tokens[1];
+			parameter2 = tokens[2];
+			parameter3 = tokens[3];
+			parameter3 = "&"+parameter3;
+		}
+		if (commandNumber == 16) { // processa call
+			parameter = tokens[1];
+			parameter = "&"+parameter;
+		}
+		if (commandNumber == 17) { // processa ret
+		}
+
+
 		objProgram.add(Integer.toString(commandNumber));
 		if (!parameter.isEmpty()) {
 			objProgram.add(parameter);
 		}
 		if (!parameter2.isEmpty()) {
 			objProgram.add(parameter2);
+		}
+		if (!parameter3.isEmpty()) {
+			objProgram.add(parameter3);
 		}
 	}
 	
@@ -202,13 +249,34 @@ public class Assembler {
 	 * @return
 	 */
 	private int findCommandNumber(String[] tokens) {
-		int p = commands.indexOf(tokens[0]);
-		if (p<0){ //the command isn't in the list. So it must have multiple formats
-			if ("move".equals(tokens[0])) //the command is a move
-				p = proccessMove(tokens);
+
+		int p;
+		if(tokens[0].equals("add")){ //the command is a add
+			p = processAdd(tokens);
 		}
+		else if(tokens[0].equals("sub")){ //the command is a sub
+			p = processSub(tokens);
+		}
+		else if (tokens[0].equals("move")){ //the command is a move
+			p = proccessMove(tokens);
+		}
+		else {	
+			p = commands.indexOf(tokens[0]);
+		}
+		
 		return p;
 	}
+
+	private boolean ehNumero(String texto) { 
+		// true se for numero, falso se não
+		//descobre se a string é um inteiro
+		try {
+			Integer.parseInt(texto);
+			return true;
+		} catch (NumberFormatException e) {
+			return false;
+    }
+}
 
 	/**
 	 * This method proccess a move command.
@@ -216,15 +284,70 @@ public class Assembler {
 	 * @param tokens
 	 * @return
 	 */
-	private int proccessMove(String[] tokens) {
+	private int processMove(String[] tokens) {
 		String p1 = tokens[1];
 		String p2 = tokens[2];
 		int p=-1;
-		if ((p1.startsWith("%"))&&(p2.startsWith("%"))) { //this is a moveRegReg comand
+		if ((p1.startsWith("%"))&&(p2.startsWith("%"))) { 
+			//this is a moveRegReg comand
 			p = commands.indexOf("moveRegReg");
 		}
+		else if ((!(ehNumero(p1)))&&(p2.startsWith("%"))){
+			//this is a moveMemReg comand
+			p = commands.indexOf("moveMemReg");
+		}
+		else if ((p1.startsWith("%"))&&(!(ehNumero(p2)))){
+			//this is a moveRegMem comand
+			p = commands.indexOf("moveRegMem");
+		}
+		else if ((ehNumero(p1))&&(p2.startsWith("%"))){
+			//this is a moveImmReg comand
+			p = commands.indexOf("moveImmReg");
+		}
+		
 		return p;
 	}
+
+	private int processAdd(String[] tokens) {
+		String p1 = tokens[1];
+		String p2 = tokens[2];
+		int p=-1;
+		if ((p1.startsWith("%"))&&(p2.startsWith("%"))) { 
+			//this is a addRegReg comand
+			p = commands.indexOf("addRegReg");
+		}
+		else if ((!(ehNumero(p1)))&&(p2.startsWith("%"))){
+			//this is a addMemReg comand
+			p = commands.indexOf("addMemReg");
+		}
+		else if ((p1.startsWith("%"))&&(!(ehNumero(p2)))){
+			//this is a addRegMem comand
+			p = commands.indexOf("addRegMem");
+		}
+		
+		return p;
+	}
+
+	private int proccessSub(String[] tokens) {
+		String p1 = tokens[1];
+		String p2 = tokens[2];
+		int p=-1;
+		if ((p1.startsWith("%"))&&(p2.startsWith("%"))) { 
+			//this is a subRegReg comand
+			p = commands.indexOf("subRegReg");
+		}
+		else if ((!(ehNumero(p1)))&&(p2.startsWith("%"))){
+			//this is a subMemReg comand
+			p = commands.indexOf("subMemReg");
+		}
+		else if (((ehNumero(p1)))&&(p2.startsWith("%"))){
+			//this is a subImmReg comand
+			p = commands.indexOf("subImmReg");
+		}
+		
+		return p;
+	}
+
 
 	/**
 	 * This method creates the executable program from the object program
