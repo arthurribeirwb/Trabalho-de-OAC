@@ -10,8 +10,6 @@ import java.io.IOException;
 import java.lang.reflect.Array;
 import java.util.ArrayList;
 
-import org.hamcrest.core.IsNull;
-
 import components.Register;
 
 import architecture.Architecture;
@@ -259,7 +257,7 @@ public class Assembler {
 			p = processSub(tokens);
 		}
 		else if (tokens[0].equals("move")){ //the command is a move
-			p = proccessMove(tokens);
+			p = processMove(tokens);
 		}
 		else {	
 			p = commands.indexOf(tokens[0]);
@@ -329,7 +327,7 @@ public class Assembler {
 		return p;
 	}
 
-	private int proccessSub(String[] tokens) {
+	private int processSub(String[] tokens) {
 		String p1 = tokens[1];
 		String p2 = tokens[2];
 		int p=-1;
