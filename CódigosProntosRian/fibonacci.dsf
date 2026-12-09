@@ -1,17 +1,17 @@
 fib
 aux
 um
-move 7 %RPG0
-move 0 %RPG1
-move 1 %RPG2
-move %RPG2 um
-move 0 %RPG3
+move 7 %REG0
+move 0 %REG1
+move 1 %REG2
+move %REG2 um
+move 0 %REG3
 laco:
-jeq %RPG3 %RPG0 fim
-move %RPG2 aux
-add %RPG1 %RPG2
-move aux %RPG1
-add um %RPG3
+jeq %REG3 %REG0 fim
+move %REG2 aux
+add %REG1 %REG2
+move aux %REG1
+add um %REG3
 jmp laco
 fim:
-move %RPG1 fib
+move %REG1 fib

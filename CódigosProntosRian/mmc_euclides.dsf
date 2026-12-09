@@ -2,40 +2,40 @@ a
 b
 mdc
 mmc
-move 12 %RPG0
-move 18 %RPG1
-move %RPG0 a
-move %RPG1 b
+move 12 %REG0
+move 18 %REG1
+move %REG0 a
+move %REG1 b
 euclides:
-move 0 %RPG3
-jeq %RPG1 %RPG3 gcdpronto
-move %RPG0 %RPG2
+move 0 %REG3
+jeq %REG1 %REG3 gcdpronto
+move %REG0 %REG2
 resto:
-jlw %RPG2 %RPG1 proximo
-move %RPG1 %RPG3
-sub %RPG2 %RPG3
-move %RPG3 %RPG2
+jlw %REG2 %REG1 proximo
+move %REG1 %REG3
+sub %REG2 %REG3
+move %REG3 %REG2
 jmp resto
 proximo:
-move %RPG1 %RPG0
-move %RPG2 %RPG1
+move %REG1 %REG0
+move %REG2 %REG1
 jmp euclides
 gcdpronto:
-move %RPG0 mdc
-jeq %RPG0 %RPG3 nulo
-move a %RPG2
-move 0 %RPG1
+move %REG0 mdc
+jeq %REG0 %REG3 nulo
+move a %REG2
+move 0 %REG1
 produto:
-jlw %RPG2 %RPG0 fimproduto
-move %RPG0 %RPG3
-sub %RPG2 %RPG3
-move %RPG3 %RPG2
-add b %RPG1
+jlw %REG2 %REG0 fimproduto
+move %REG0 %REG3
+sub %REG2 %REG3
+move %REG3 %REG2
+add b %REG1
 jmp produto
 fimproduto:
-move %RPG1 mmc
+move %REG1 mmc
 jmp fim
 nulo:
-move 0 %RPG1
-move %RPG1 mmc
+move 0 %REG1
+move %REG1 mmc
 fim:

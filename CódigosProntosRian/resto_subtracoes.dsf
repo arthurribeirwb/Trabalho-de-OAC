@@ -1,11 +1,11 @@
 resto
-move 17 %RPG0
-move 5 %RPG1
+move 17 %REG0
+move 5 %REG1
 laco:
-jlw %RPG0 %RPG1 fim
-move %RPG1 %RPG2
-sub %RPG0 %RPG2
-move %RPG2 %RPG0
+jlw %REG0 %REG1 fim
+move %REG1 %REG2
+sub %REG0 %REG2
+move %REG2 %REG0
 jmp laco
 fim:
-move %RPG0 resto
+move %REG0 resto

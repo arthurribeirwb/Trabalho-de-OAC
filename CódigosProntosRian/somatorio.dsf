@@ -1,12 +1,12 @@
 soma
-move 5 %RPG0
-move 0 %RPG1
-move 1 %RPG2
-move 1 %RPG3
+move 5 %REG0
+move 0 %REG1
+move 1 %REG2
+move 1 %REG3
 laco:
-jlw %RPG0 %RPG2 fim
-add %RPG2 %RPG1
-add %RPG3 %RPG2
+jlw %REG0 %REG2 fim
+add %REG2 %REG1
+add %REG3 %REG2
 jmp laco
 fim:
-move %RPG1 soma
+move %REG1 soma

@@ -1393,7 +1393,6 @@ public class Architecture {
 	private void simulationDecodeExecuteBefore(int command) {
 		System.out.println("----------BEFORE Decode and Execute phases--------------");
 		String instruction;
-		int parameter = 0;
 		for (Register r : registersList) {
 			System.out.println(r.getRegisterName() + ": " + r.getData());
 		}
@@ -1401,14 +1400,46 @@ public class Architecture {
 			instruction = commandsList.get(command);
 		else
 			instruction = "END";
-		if (hasOperands(instruction)) {
-			parameter = memory.getDataList()[PC.getData() + 1];
-			System.out.println("Instruction: " + instruction + " " + parameter);
-		} else
-			System.out.println("Instruction: " + instruction);
-		if ("read".equals(instruction))
-			System.out.println("memory[" + parameter + "]=" + memory.getDataList()[parameter]);
+		System.out.println("Instruction: " + instrucaoCompleta(instruction));
+		
+	}
 
+	private String instrucaoCompleta(String instrucao) {
+		if (instrucao.equals("END") || instrucao.equals("ret")) {
+			return instrucao;
+		}
+
+		// R = exibir nome do registrador
+		// N = exibir número (valor imediato ou endereço)
+		String formato;
+
+		if (instrucao.endsWith("RegReg")) {
+			formato = "RR";
+		} else if (instrucao.endsWith("MemReg") || instrucao.endsWith("ImmReg")) {
+			formato = "NR";
+		} else if (instrucao.endsWith("RegMem")) {
+			formato = "RN";
+		} else if (instrucao.equals("jeq") || instrucao.equals("jlw")) {
+			formato = "RRN";
+		} else if (instrucao.equals("inc")) {
+			formato = "R";
+		} else {
+			formato = "N"; // jmp, jn, jnz e call
+		}
+
+		String resultado = instrucao;
+
+		for (int i = 0; i < formato.length(); i++) {
+			int valor = memory.getDataList()[PC.getData() + 1 + i];
+
+			if (formato.charAt(i) == 'R') {
+				resultado += " %" + registersList.get(valor).getRegisterName();
+			} else {
+				resultado += " " + valor;
+			}
+		}
+
+		return resultado;
 	}
 
 	/**
