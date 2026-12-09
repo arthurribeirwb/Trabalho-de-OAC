@@ -1,0 +1,45 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "1. Montar programa",
+      "request": "launch",
+      "mainClass": "assembler.Assembler",
+      "cwd": "${workspaceFolder}",
+      "args": [
+        "${input:programa}"
+      ],
+      "console": "integratedTerminal"
+    },
+    {
+      "type": "java",
+      "name": "2. Executar programa",
+      "request": "launch",
+      "mainClass": "architecture.Architecture",
+      "cwd": "${workspaceFolder}",
+      "args": [
+        "${input:programa}"
+      ],
+      "console": "integratedTerminal"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "programa",
+      "type": "pickString",
+      "description": "Escolha o programa da B3",
+      "options": [
+        "exemplos/mdc_funcao",
+        "exemplos/soma_m_ate_n",
+        "exemplos/soma_recursiva",
+        "codigosProntos/fibonacci",
+        "codigosProntos/mdc_euclides",
+        "codigosProntos/mmc_euclides",
+        "codigosProntos/resto_subtracoes",
+        "codigosProntos/somatorio"
+      ],
+      "default": "exemplos/mdc_funcao"
+    }
+  ]
+}
